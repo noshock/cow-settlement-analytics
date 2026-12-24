@@ -37,3 +37,18 @@ def get_logs_chunked(w3, from_block, to_block, chunk=10):
         start = end + 1                           # move to the next range
 
     return all_logs
+
+def get_block_timestamps(w3, block_numbers, batch_size=50):
+    blocks = sorted(set(block_numbers))
+    stamps = {}
+    for i in range(0, len(blocks), batch_size):
+        group = blocks[i:i + batch_size]
+        # send 50 get_block requests in ONE http call
+        with w3.batch_requests() as batch:
+            for n in group:
+                batch.add(w3.eth.get_block(n))
+            results = batch.execute()
+        for n, block in zip(group, results):
+            stamps[n] = block["timestamp"]
+        print(f"  timestamps: {len(stamps)}/{len(blocks)}")
+    return stamps
