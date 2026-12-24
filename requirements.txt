@@ -1,0 +1,6 @@
+web3
+duckdb
+pandas
+matplotlib
+pytest
+python-dotenv
