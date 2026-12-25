@@ -21,6 +21,22 @@ checks = {
     "settlements per block (avg)": """
         SELECT ROUND(AVG(n), 2) FROM (SELECT block_number, COUNT(*) n FROM settlements GROUP BY 1)
     """,
+        # hours between the first and last settlement that have ZERO settlements
+    "hours with no settlements (gaps)": """
+        WITH hours AS (
+            SELECT UNNEST(range(
+                date_trunc('hour', MIN(block_time)),
+                date_trunc('hour', MAX(block_time)),
+                INTERVAL 1 HOUR
+            )) AS hour
+            FROM settlements
+        )
+        SELECT COUNT(*) FROM hours h
+        WHERE NOT EXISTS (
+            SELECT 1 FROM settlements s
+            WHERE date_trunc('hour', s.block_time) = h.hour
+        )
+    """,
 }
 
 for name, sql in checks.items():
