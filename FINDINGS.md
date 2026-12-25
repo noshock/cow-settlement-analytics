@@ -30,3 +30,12 @@ the same way (`num_trades > 0`).
 ## 3. `fee_amount` is always 0
 CoW no longer charges fees through this field, so the Trade
 event's `fee_amount` is 0. Fees are reflected in the execution price.
+
+## 4. Almost every batch settles a single trade
+Top solvers average 1.00–1.13 trades per batch. One solver
+(0x4940…1862) won 24.3% of batches; the top two won ~38%.
+
+## 5. 99.7% of batches call outside contracts
+Only 33 of 9,797 user batches (0.3%) had no external calls; the average
+is 3.1 external calls per batch. Caveat: external calls include
+non-swap calls (e.g. WETH unwraps), so this is an upper bound on AMM usage.
