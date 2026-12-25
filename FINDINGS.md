@@ -13,7 +13,7 @@ On the full ~43-hour data set there are 7, consistent with one every ~6 hours.
 The block numbers did not match that run, so I ruled it out.
 
 **What the data showed instead:**
-- All 4 came from the same address: 0x423cec87f19f0778f549846e0801ee267a917935
+- All 7 came from the same address: 0x423cec87f19f0778f549846e0801ee267a917935
 - They happen every ~1,787 blocks (about every 6 hours)
 - On Etherscan, that address is a Safe that executes through a module
   (`ExecutionFromModuleSuccess`), not a normal solver
