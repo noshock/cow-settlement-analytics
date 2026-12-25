@@ -59,7 +59,13 @@ def load(con, data, stamps):
     interactions["value"] = interactions["value"].astype(str)
 
     # insert each whole table in one statement; duplicates are skipped by the primary key
-    for name, df in [("settlements", settlements), ("trades", trades), ("interactions", interactions)]:
-        if not df.empty:
-            con.execute(f"INSERT OR IGNORE INTO {name} SELECT * FROM df")
-            print(f"  saved {len(df)} rows -> {name}")
+    con.execute("BEGIN")
+    try:
+        for name, df in [("settlements", settlements), ("trades", trades), ("interactions", interactions)]:
+            if not df.empty:
+                con.execute(f"INSERT OR IGNORE INTO {name} SELECT * FROM df")
+                print(f"  saved {len(df)} rows -> {name}")
+        con.execute("COMMIT")
+    except Exception:
+        con.execute("ROLLBACK")
+        raise

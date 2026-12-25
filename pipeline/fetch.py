@@ -1,4 +1,5 @@
 from web3 import Web3
+import time
 
 SETTLEMENT_CONTRACT = Web3.to_checksum_address("0x9008D19f58AAbD9eD0D60971565AA8510560ab41")
 
@@ -38,17 +39,26 @@ def get_logs_chunked(w3, from_block, to_block, chunk=10):
 
     return all_logs
 
-def get_block_timestamps(w3, block_numbers, batch_size=50):
+def get_block_timestamps(w3, block_numbers, batch_size=10):
     blocks = sorted(set(block_numbers))
     stamps = {}
-    for i in range(0, len(blocks), batch_size):
+    i = 0
+    while i < len(blocks):
         group = blocks[i:i + batch_size]
-        # send 50 get_block requests in ONE http call
-        with w3.batch_requests() as batch:
-            for n in group:
-                batch.add(w3.eth.get_block(n))
-            results = batch.execute()
+        try:
+            with w3.batch_requests() as batch:
+                for n in group:
+                    batch.add(w3.eth.get_block(n))
+                results = batch.execute()
+        except Exception as err:
+            if "429" in str(err):
+                print("  rate limited, waiting 2s...")
+                time.sleep(2)
+                continue
+            raise
         for n, block in zip(group, results):
             stamps[n] = block["timestamp"]
-        print(f"  timestamps: {len(stamps)}/{len(blocks)}")
+        i += batch_size
+        time.sleep(0.2)
+    print(f"  timestamps: {len(stamps)}/{len(blocks)}")
     return stamps
