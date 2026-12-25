@@ -1,12 +1,13 @@
 # Findings
 
 ## 1. Multiple settlements per block
-On average there are ~1.8 settlements per block that contains one.
+On average there are ~1.85 settlements per block that contains one.
 Several winning solvers settle in the same block, which fits
 CoW Protocol's combinatorial auctions (one auction, multiple winners).
 
 ## 2. Settlements with zero trades are maintenance batches
 **What the data-quality check showed:** 4 settlements had no Trade events.
+On the full ~43-hour data set there are 7, consistent with one every ~6 hours.
 
 **First guess (wrong):** a partial load from an interrupted run.
 The block numbers did not match that run, so I ruled it out.
@@ -32,10 +33,10 @@ CoW no longer charges fees through this field, so the Trade
 event's `fee_amount` is 0. Fees are reflected in the execution price.
 
 ## 4. Almost every batch settles a single trade
-Top solvers average 1.00–1.13 trades per batch. One solver
-(0x4940…1862) won 24.3% of batches; the top two won ~38%.
+Top solvers average 1.00–1.17 trades per batch. One solver
+(0x4940…1862) won 24.5% of batches; the top two won ~38.0%.
 
 ## 5. 99.7% of batches call outside contracts
-Only 33 of 9,797 user batches (0.3%) had no external calls; the average
-is 3.1 external calls per batch. Caveat: external calls include
+Only 44 of 17,445 user batches (0.3%) had no external calls; the average
+is 3.09 external calls per batch. Caveat: external calls include
 non-swap calls (e.g. WETH unwraps), so this is an upper bound on AMM usage.
