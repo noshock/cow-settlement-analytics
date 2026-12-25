@@ -19,18 +19,20 @@ The block numbers did not match that run, so I ruled it out.
   (`ExecutionFromModuleSuccess`), not a normal solver
 
 **What these transactions do:**
-- Call `setPreSignature` (selector 0xec6cb13f) on the settlement contract
-  many times, pre-signing sell orders owned by the settlement contract itself
-- Transfer WETH out of the settlement contract (selector 0xa9059cbb)
+- All 7 call `setPreSignature` (selector 0xec6cb13f) on the settlement
+  contract 9 to 20 times, pre-signing sell orders owned by the settlement
+  contract itself
+- 3 of 7 also transfer WETH out of the settlement contract (selector 0xa9059cbb)
+- 1 of 7 also wraps ETH into WETH (WETH `deposit`, selector 0xd0e30db0)
 
-**How I handle them:** I label settlements with zero trades as
-`maintenance` and exclude them from solver statistics, so this address
-does not appear as a solver. Dune's CoW Protocol model excludes them
-the same way (`num_trades > 0`).
+**How I handle them:** the analysis queries exclude settlements with zero
+trades (`WHERE num_trades > 0`), so this address does not appear as a solver.
+Dune's CoW Protocol model excludes them the same way (`num_trades > 0`).
 
 ## 3. `fee_amount` is always 0
-CoW no longer charges fees through this field, so the Trade
-event's `fee_amount` is 0. Fees are reflected in the execution price.
+Across all 18,849 trades in this sample, the Trade event's `fee_amount`
+is 0, which suggests fees are applied through the execution price rather
+than this field.
 
 ## 4. Almost every batch settles a single trade
 Top solvers average 1.00–1.17 trades per batch. One solver

@@ -34,10 +34,11 @@ Ethereum mainnet, **2026-12-23 14:04 UTC to 2026-12-25 09:00 UTC** (~43 hours):
 
 Full details and evidence are in [FINDINGS.md](FINDINGS.md).
 
-- **Maintenance batches:** a few settlements contain zero trades. I traced them to a module-controlled Safe (`0x423c…7935`) that runs every ~1,787 blocks (~6 hours). It pre-signs sell orders owned by the settlement contract and transfers WETH out of it. They are not user trades, so they are excluded from solver statistics.
+
+- **Maintenance batches:** a few settlements contain zero trades. I traced them to a module-controlled Safe (`0x423c…7935`) that runs every ~1,787 blocks (~6 hours).Every one pre-signs sell orders owned by the settlement contract; some also transfer WETH out of it. They are not user trades, so they are excluded from solver statistics.
 - **Multiple settlements per block:** blocks that contain a settlement have ~1.85 settlements on average. This is consistent with combinatorial auctions, where one auction can have several winning solvers.
 - **About one trade per batch:** top solvers average 1.00–1.17 trades per settlement.
-- **Solver concentration:** one solver (`0x4940…1862`)won 24.5% of user batches; the top two won 38.0%.
+- **Solver concentration:** one solver (`0x4940…1862`) won 24.5% of user batches; the top two won 38.0%.
 - **External liquidity:** 99.7% of user batches (all but 44 of 17,445) … ~3.09 external calls per batch.
 - **`fee_amount` is always 0:** across all trades in the sample, the Trade event's `fee_amount` field is 0. Fees are reflected in execution prices instead.
 
@@ -64,6 +65,7 @@ quality_checks.py # automated data validation
 run_sql.py        # run any .sql file against the database
 charts.py         # charts saved to output/
 FINDINGS.md       # investigations and evidence
+scripts/          # one-off checks and investigation scripts
 ```
 
 ## Run it
